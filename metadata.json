@@ -1,0 +1,6 @@
+{
+  "name": "Un Curso de Milagros",
+  "description": "PWA completa de Un Curso de Milagros con lector inmersivo, lección del día, marcadores, subrayados y lectura sin conexión.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
