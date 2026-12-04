@@ -310,6 +310,8 @@ export default function App() {
                   onOpenDailyLesson={handleOpenDailyLesson}
                   onNavigateToTab={(tab) => setCurrentTab(tab as NavTab)}
                   onOpenPortal={() => setShowIntroPortal(true)}
+                  isInstalled={isInstalled}
+                  onOpenInstallModal={() => setIsInstallModalOpen(true)}
                 />
               )}
 

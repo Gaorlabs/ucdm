@@ -425,11 +425,11 @@ export const Reader: React.FC<ReaderProps> = ({
   const fontClass = settings.readerFont === 'serif' ? 'font-reader-serif' : 'font-reader-sans';
 
   const fontSizeClass = {
-    sm: 'text-sm sm:text-base leading-normal',
-    base: 'text-base sm:text-lg leading-relaxed',
-    lg: 'text-lg sm:text-xl leading-relaxed',
-    xl: 'text-xl sm:text-2xl leading-loose',
-    '2xl': 'text-2xl sm:text-3xl leading-loose',
+    sm: 'text-base sm:text-lg leading-relaxed',
+    base: 'text-lg sm:text-xl leading-relaxed',
+    lg: 'text-xl sm:text-2xl leading-relaxed',
+    xl: 'text-2xl sm:text-3xl leading-loose',
+    '2xl': 'text-3xl sm:text-4xl leading-loose',
   }[settings.fontSize];
 
   const lineSpacingClass = {

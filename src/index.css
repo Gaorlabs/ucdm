@@ -208,10 +208,11 @@ html.theme-sepia .hero-quote {
 
 /* Estilos de párrafos y formateo de texto en el Lector */
 .reader-prose p {
-  margin-bottom: 1.35em;
+  margin-bottom: 1.45em;
   text-align: justify;
   text-justify: inter-word;
   hyphens: auto;
+  line-height: 1.8;
 }
 
 .reader-prose h1, .reader-prose h2, .reader-prose h3 {

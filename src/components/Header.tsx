@@ -107,14 +107,15 @@ export const Header: React.FC<HeaderProps> = ({
           {getThemeIcon()}
         </button>
 
-        {/* Botón instalar PWA */}
+        {/* Botón instalar PWA (visible en móvil y escritorio) */}
         {!isInstalled && (
           <button
             onClick={onOpenInstallModal}
-            className="hidden sm:flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-300 hover:bg-amber-500/20 transition-all cursor-pointer"
+            title="Instalar Un Curso de Milagros como app nativa"
+            className="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-600 dark:text-amber-300 hover:bg-amber-500/25 transition-all cursor-pointer active:scale-95 shadow-xs shrink-0"
           >
-            <Download className="h-3.5 w-3.5" />
-            <span>Instalar</span>
+            <Download className="h-3.5 w-3.5 text-amber-500 animate-bounce" />
+            <span className="text-xs">Instalar</span>
           </button>
         )}
       </div>
