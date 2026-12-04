@@ -92,25 +92,29 @@ export const HomeDiscovery: React.FC<HomeDiscoveryProps> = ({
 
       {/* Banner de instalación en móvil (accesible y directo) */}
       {!isInstalled && onOpenInstallModal && (
-        <div className="mx-4 sm:mx-6 md:mx-8 mb-6 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent p-3.5 sm:p-4 flex items-center justify-between gap-3 shadow-sm">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-500 border border-amber-500/30">
-              <Download className="h-5 w-5 animate-pulse" />
+        <div className="mx-4 sm:mx-6 md:mx-8 mb-6 rounded-2xl border border-amber-500/35 bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent p-3.5 sm:p-4 flex items-center justify-between gap-3 shadow-md">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-amber-500/50 shadow-md">
+              <img src="/pwa-192x192.png" alt="UCDM Icon" className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500 dark:text-amber-400">App Nativa PWA</span>
+              </div>
               <h4 className="font-display text-xs sm:text-sm font-bold app-text truncate">
-                Instala la App en tu Dispositivo
+                Instala Un Curso de Milagros
               </h4>
               <p className="text-[11px] app-text-muted truncate">
-                Lectura 100% offline, experiencia de pantalla completa y acceso directo
+                Icono limpio en tu pantalla, ventana propia y lectura 100% offline
               </p>
             </div>
           </div>
           <button
             onClick={onOpenInstallModal}
-            className="shrink-0 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-md shadow-amber-500/20 hover:bg-amber-400 active:scale-95 transition-all cursor-pointer"
+            className="shrink-0 flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-md shadow-amber-500/25 hover:bg-amber-400 active:scale-95 transition-all cursor-pointer"
           >
-            Instalar App
+            <Download className="h-3.5 w-3.5" />
+            <span>Instalar</span>
           </button>
         </div>
       )}

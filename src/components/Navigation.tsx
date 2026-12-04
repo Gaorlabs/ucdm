@@ -29,6 +29,17 @@ export const Navigation: React.FC<NavigationProps> = ({
     { id: 'settings' as NavTab, label: 'Ajustes', icon: <Settings className="h-5 w-5" /> },
   ];
 
+  const handleTabClick = (tabId: NavTab) => {
+    if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate(8);
+      } catch {
+        // Ignorar si el dispositivo bloquea la vibración
+      }
+    }
+    onTabChange(tabId);
+  };
+
   return (
     <>
       {/* 1. BARRA LATERAL PARA ESCRITORIO Y TABLET GRANDE (md+) */}
@@ -69,7 +80,7 @@ export const Navigation: React.FC<NavigationProps> = ({
               return (
                 <button
                   key={tab.id}
-                  onClick={() => onTabChange(tab.id)}
+                  onClick={() => handleTabClick(tab.id)}
                   className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold transition-all duration-200 cursor-pointer ${
                     isActive
                       ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
@@ -113,7 +124,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             return (
               <button
                 key={tab.id}
-                onClick={() => onTabChange(tab.id)}
+                onClick={() => handleTabClick(tab.id)}
                 className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer ${
                   isActive ? 'text-amber-500 scale-105 font-bold' : 'app-text-muted hover:app-text'
                 }`}

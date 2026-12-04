@@ -1,66 +1,112 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 
-interface BeforeInstallPromptEvent extends Event {
+export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+declare global {
+  interface Window {
+    __deferredPrompt?: BeforeInstallPromptEvent | null;
+  }
+}
+
 export function usePWAInstall() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(() => {
+    if (typeof window !== 'undefined' && window.__deferredPrompt) {
+      return window.__deferredPrompt;
+    }
+    return null;
+  });
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
+  const [isAndroid, setIsAndroid] = useState(false);
 
   useEffect(() => {
-    // Detectar modo standalone (ya instalada en pantalla de inicio o ventana propia)
-    const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    setIsInstalled(isStandalone);
+    if (typeof window === 'undefined') return;
 
-    // Detectar dispositivos iOS (Safari WebKit requiere guía manual)
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIOSDevice = /iphone|ipad|ipod/.test(userAgent) && !(window as unknown as { MSStream?: boolean }).MSStream;
+    // Detectar si la app ya corre en modo nativo/standalone (WebAPK, PWA instalada o iOS Home Screen)
+    const isStandaloneMode =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.matchMedia('(display-mode: minimal-ui)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
+      document.referrer.includes('android-app://');
+
+    setIsInstalled(isStandaloneMode);
+
+    // Detectar plataforma
+    const ua = window.navigator.userAgent.toLowerCase();
+    const isIOSDevice = /iphone|ipad|ipod/.test(ua) && !(window as unknown as { MSStream?: boolean }).MSStream;
+    const isAndroidDevice = /android/.test(ua);
     setIsIOS(isIOSDevice);
+    setIsAndroid(isAndroidDevice);
+
+    // Capturar si ya había un prompt guardado globalmente
+    if (window.__deferredPrompt) {
+      setDeferredPrompt(window.__deferredPrompt);
+    }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      const promptEvent = e as BeforeInstallPromptEvent;
+      window.__deferredPrompt = promptEvent;
+      setDeferredPrompt(promptEvent);
+      console.log('[PWA] Evento beforeinstallprompt capturado con éxito');
+    };
+
+    const handlePromptReadyCustom = () => {
+      if (window.__deferredPrompt) {
+        setDeferredPrompt(window.__deferredPrompt);
+      }
     };
 
     const handleAppInstalled = () => {
+      console.log('[PWA] Aplicación instalada exitosamente como WebAPK');
       setIsInstalled(true);
       setDeferredPrompt(null);
+      window.__deferredPrompt = null;
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('ucdm-prompt-ready', handlePromptReadyCustom);
     window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('ucdm-prompt-ready', handlePromptReadyCustom);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
   }, []);
 
-  const install = async (): Promise<boolean> => {
-    if (!deferredPrompt) return false;
+  const install = useCallback(async (): Promise<boolean> => {
+    const promptToUse = deferredPrompt || window.__deferredPrompt;
+    if (!promptToUse) {
+      console.warn('[PWA] El prompt nativo aún no está disponible o ya fue utilizado.');
+      return false;
+    }
+
     try {
-      await deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
+      await promptToUse.prompt();
+      const { outcome } = await promptToUse.userChoice;
+      console.log('[PWA] Resultado de instalación nativa:', outcome);
       if (outcome === 'accepted') {
         setIsInstalled(true);
         setDeferredPrompt(null);
+        window.__deferredPrompt = null;
         return true;
       }
     } catch (e) {
-      console.warn('[PWA] Error durante prompt de instalación:', e);
+      console.warn('[PWA] Error durante prompt nativo:', e);
     }
     return false;
-  };
+  }, [deferredPrompt]);
 
   return {
-    isInstallable: !!deferredPrompt,
+    isInstallable: !!(deferredPrompt || (typeof window !== 'undefined' && window.__deferredPrompt)),
     isInstalled,
     isIOS,
+    isAndroid,
     install,
   };
 }
